@@ -26,6 +26,7 @@ body.dark .countnum{color:#d5e8d5}
 body.dark input[type="checkbox"],body.dark input[type="radio"]{accent-color:#b9d7bd}
 body.dark .field label{color:var(--muted)}
 body.dark .schedule .slot{border-color:var(--line)}
+body.dark .pill-label,body.dark .pill-label label{background:color-mix(in srgb,var(--accent) 35%,var(--paper));color:var(--ink)}
 
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .app{max-width:1400px;margin:auto;padding:22px;display:grid;grid-template-columns:245px 1fr;gap:22px;min-height:100vh}
@@ -125,10 +126,10 @@ main{min-width:0}.topbar{display:flex;justify-content:space-between;align-items:
   <h2 class="sectiontitle">My Journal</h2><p class="sectiondesc">Simpan cerita, pikiran, hal-hal kecil yang membuatmu bersyukur, atau sekadar isi kepala hari ini.</p>
   <div class="grid"><div class="card span5"><h3>Halaman baru</h3><div class="field"><label>Judul cerita</label><input id="noteTitle" placeholder="Hari yang ingin kuingat..."></div><div class="field"><label>Tanggal</label><input id="noteDate" type="date"></div><div class="field"><label>Ceritakan harimu</label><textarea id="noteBody" placeholder="Hari ini aku merasa..."></textarea></div>
 <div class="field"><label>Tambahkan foto (opsional)</label><input id="notePhoto" type="file" accept="image/*" onchange="previewJournalPhoto(event)"><img id="journalPhotoPreview" class="photo-preview" alt="Pratinjau foto jurnal"></div>
-<button class="btn" onclick="saveNote()">Simpan halaman ♡</button></div><div class="card span7"><div class="cardhead"><h3>Yang disimpan ♡</h3><span class="small muted" id="noteCount">0 item</span></div>
-<div class="note-tools"><input id="noteSearch" placeholder="Cari di yang disimpan..." oninput="renderSavedSpace()"><select id="noteFilter" onchange="renderSavedSpace()"><option value="all">Semua yang disimpan</option><option value="journal">Jurnal</option><option value="link">Link</option><option value="personal">Catatan pribadi</option></select></div><div id="notes"></div>
+<button class="btn" onclick="saveNote()">Simpan halaman ♡</button>
 <div class="cute-panel"><h3>🔖 Simpan link baru</h3><p class="small muted">Simpan tautan penting agar mudah ditemukan di bagian Yang disimpan ♡.</p><div class="field"><label>Nama link</label><input id="savedLinkName" placeholder="Misalnya: Notebook UTBK"></div><div class="field"><label>Alamat link</label><input id="savedLinkUrl" type="url" placeholder="https://..."></div><button class="btn secondary" onclick="saveLink()">Simpan link ✦</button></div>
-<div class="cute-panel"><h3>☁ Catatan pribadi</h3><p class="small muted">Simpan catatan singkat atau pengingat untuk dirimu sendiri.</p><div class="field"><label>Judul catatan (opsional)</label><input id="selfNoteTitle" placeholder="Untuk diriku..."></div><textarea id="selfNote" placeholder="Untuk diriku di hari-hari berikutnya..."></textarea><button class="btn secondary" onclick="saveSelfNote()">Simpan catatan pribadi ♡</button><div id="selfNoteSaved" class="small muted" style="margin-top:9px"></div></div></div></div>
+<div class="cute-panel"><h3>☁ Catatan pribadi</h3><p class="small muted">Simpan catatan singkat atau pengingat untuk dirimu sendiri.</p><div class="field"><label>Judul catatan (opsional)</label><input id="selfNoteTitle" placeholder="Untuk diriku..."></div><textarea id="selfNote" placeholder="Untuk diriku di hari-hari berikutnya..."></textarea><button class="btn secondary" onclick="saveSelfNote()">Simpan catatan pribadi ♡</button><div id="selfNoteSaved" class="small muted" style="margin-top:9px"></div></div></div><div class="card span7"><div class="cardhead"><h3>Yang disimpan ♡</h3><span class="small muted" id="noteCount">0 item</span></div>
+<div class="note-tools"><input id="noteSearch" placeholder="Cari di yang disimpan..." oninput="renderSavedSpace()"><select id="noteFilter" onchange="renderSavedSpace()"><option value="all">Semua yang disimpan</option><option value="journal">Jurnal</option><option value="link">Link</option><option value="personal">Catatan pribadi</option></select></div><div id="notes"></div></div></div>
  </section>
  <section class="page" id="page-custom">
   <h2 class="sectiontitle">Customize my space</h2><p class="sectiondesc">Buat ruang ini terasa seperti milikmu. Pilih warna, nama panggilan, tanggal, dan ritme harianmu sendiri.</p>
@@ -205,7 +206,7 @@ function localToday(){const d=new Date();return [d.getFullYear(),String(d.getMon
 function applyAccent(){const c=data.accent||"#718b76";document.documentElement.style.setProperty("--accent",c);document.documentElement.style.setProperty("--accent2",`color-mix(in srgb, ${c} 22%, var(--paper))`);const picker=document.getElementById("customColor");if(picker)picker.value=c}
 function setAccent(c){if(!/^#[0-9a-f]{6}$/i.test(c))return;data.accent=c;applyAccent();persist();toast("Warna ruangmu diperbarui ✿")}
 function changeFont(v){data.font=v;const fonts={rounded:'"Nunito",system-ui,sans-serif',quicksand:'"Quicksand",system-ui,sans-serif',fredoka:'"Fredoka",system-ui,sans-serif',baloo:'"Baloo 2",system-ui,sans-serif',serif:'Georgia,serif',clean:'Arial,sans-serif'};document.documentElement.style.setProperty("--font",fonts[v]||fonts.rounded);persist()}
-function savePersonalNotebook(){const input=document.getElementById("personalNotebookUrl");const value=input.value.trim();if(value&&!/^https:\/\//i.test(value)){toast("Link harus diawali https://");return}data.personalNotebookUrl=value;if(value){data.savedLinks=data.savedLinks||[];if(!data.savedLinks.some(x=>x.url===value))data.savedLinks.unshift({name:"Notebook pribadi",url:value,date:localToday()});}persist();renderSavedLinks();toast("Link notebook pribadi disimpan ✦")}
+function savePersonalNotebook(){const input=document.getElementById("personalNotebookUrl");const value=input.value.trim();if(value&&!/^https:\/\//i.test(value)){toast("Link harus diawali https://");return}data.personalNotebookUrl=value;if(value){data.savedLinks=data.savedLinks||[];if(!data.savedLinks.some(x=>x.url===value))data.savedLinks.unshift({name:"Notebook pribadi",url:value,date:localToday()});}input.value="";persist();renderSavedLinks();toast("Link notebook pribadi disimpan ✦")}
 function askGemini(){const subject=document.getElementById("studySubject").value;const prompt=`Aku sedang belajar untuk persiapan UTBK. Jadilah teman belajar yang sabar dan jelas. Bantu aku memahami materi ${subject}.\n\nTolong jelaskan konsep inti dengan bahasa Indonesia sederhana, berikan contoh, lalu buat 3 soal latihan bertahap. Jangan tampilkan pembahasan sebelum aku mencoba menjawab. Setelah aku menjawab, periksa dan jelaskan bagian yang perlu diperbaiki. Akhiri dengan ringkasan singkat.`;window.open("https://gemini.google.com/app","_blank","noopener,noreferrer");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>toast("Prompt disalin. Tempelkan di Gemini ✦")).catch(()=>window.prompt("Salin prompt ini ke Gemini:",prompt))}else{window.prompt("Salin prompt ini ke Gemini:",prompt)}}
 function previewJournalPhoto(event){const file=event.target.files&&event.target.files[0];if(!file){pendingJournalPhoto="";return}if(!file.type.startsWith("image/")){toast("Pilih file gambar ya");event.target.value="";return}if(file.size>8*1024*1024){toast("Ukuran foto maksimal 8 MB");event.target.value="";return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1100/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);pendingJournalPhoto=canvas.toDataURL("image/jpeg",.78);const preview=document.getElementById("journalPhotoPreview");preview.src=pendingJournalPhoto;preview.style.display="block"};img.src=reader.result};reader.readAsDataURL(file)}
 function saveNote(){const title=document.getElementById("noteTitle").value.trim()||"Halaman tanpa judul";const body=document.getElementById("noteBody").value.trim();if(!body&&!pendingJournalPhoto){toast("Tulis cerita atau tambahkan foto dulu ya");return}data.notes=data.notes||[];data.notes.unshift({title,date:document.getElementById("noteDate").value||localToday(),body,photo:pendingJournalPhoto,subject:document.getElementById("noteSubject").value||"",favorite:false});persist();document.getElementById("noteTitle").value="";document.getElementById("noteBody").value="";document.getElementById("notePhoto").value="";document.getElementById("noteSubject").value="";pendingJournalPhoto="";const preview=document.getElementById("journalPhotoPreview");preview.removeAttribute("src");preview.style.display="none";renderNotes();toast("Halaman jurnal tersimpan ♡")}
@@ -460,29 +461,3 @@ function renderSavedSpace() {
     box.append(el);
   });
 }
-
-// Keep existing functions synced with renderSavedSpace
-renderNotes = renderSavedSpace;
-renderSavedLinks = renderSavedSpace;
-
-saveSelfNote = function() {
-  const titleEl = $('selfNoteTitle');
-  const title = (titleEl ? titleEl.value.trim() : '') || 'Catatan pribadi';
-  const body = $('selfNote').value.trim();
-  if (!body) return toast('Tulis catatan pribadimu dulu ya');
-  data.personalNotes = data.personalNotes || [];
-  data.personalNotes.unshift({ title, body, date: localToday() });
-  data.selfNote = body;
-  persist();
-  if (titleEl) titleEl.value = '';
-  $('selfNote').value = '';
-  $('selfNoteSaved').textContent = 'Terakhir disimpan: ' + new Date().toLocaleString('id-ID');
-  const q = $('dailyQuote');
-  if (q) q.textContent = body;
-  renderSavedSpace();
-  toast('Catatan pribadi tersimpan ♡');
-};
-
-resetDailyTasks();init();finishEnhancements();renderSavedSpace();
-
-</script></body></html>
