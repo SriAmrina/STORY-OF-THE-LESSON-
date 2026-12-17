@@ -461,3 +461,29 @@ function renderSavedSpace() {
     box.append(el);
   });
 }
+
+// Keep existing functions synced with renderSavedSpace
+renderNotes = renderSavedSpace;
+renderSavedLinks = renderSavedSpace;
+
+saveSelfNote = function() {
+  const titleEl = $('selfNoteTitle');
+  const title = (titleEl ? titleEl.value.trim() : '') || 'Catatan pribadi';
+  const body = $('selfNote').value.trim();
+  if (!body) return toast('Tulis catatan pribadimu dulu ya');
+  data.personalNotes = data.personalNotes || [];
+  data.personalNotes.unshift({ title, body, date: localToday() });
+  data.selfNote = body;
+  persist();
+  if (titleEl) titleEl.value = '';
+  $('selfNote').value = '';
+  $('selfNoteSaved').textContent = 'Terakhir disimpan: ' + new Date().toLocaleString('id-ID');
+  const q = $('dailyQuote');
+  if (q) q.textContent = body;
+  renderSavedSpace();
+  toast('Catatan pribadi tersimpan ♡');
+};
+
+resetDailyTasks();init();finishEnhancements();renderSavedSpace();
+
+</script></body></html>
